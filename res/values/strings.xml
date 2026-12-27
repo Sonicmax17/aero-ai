@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aero AI</string>
+    <string name="accessibility_desc">Lets Aero AI read screen text and tap, swipe, and type only when you run a command. Emergency STOP button stays available. It never enters passwords or codes.</string>
+</resources>

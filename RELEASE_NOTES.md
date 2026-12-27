@@ -1,0 +1,55 @@
+# Release notes
+
+## v12.1.0 — Aero AI (rebrand)
+- Renamed GlitchAI Agent → **Aero AI**: app label, premium UI branding, floating bubble
+  **G → A**, A launcher icon, voice test/intro says Aero AI.
+- Same package `com.glitchx.glitchai`, same signing cert: updates in place over v12.0,
+  data + downloaded SmolLM2/Qwen3 models kept. No feature changes from v12.0.
+- GitHub bundle prepared: all 28 APK versions inventoried in VERSIONS.md with sizes/MD5,
+  per-version READMEs in docs/versions/, release upload checklist in releases/.
+
+## v12.0.0 — Cuphead beta exact preset
+Joystick drag-hold, START/ENTER/BACK exact screenshot spots, plane boss shoot/dash/EX/lock,
+map walking, trash never tapped.
+
+## v11.9.0 — Cuphead whole game
+State machine title/menu/file/map/dialogue/shop/intro/boss/death/victory, anti-Z-spam.
+
+## v11.8.0 — Piano Tiles centre press
+Per-column queue, press when tile centre reaches the middle, left-column inset, chords/long hold.
+
+## v11.7.0 — No talking text
+Voice text overlay OFF by default; driving pill hides while speaking.
+
+## v11.6.0 — Male Old Computer voice
+Real male TTS voice selection with low-pitch fallback.
+
+## v11.5.0 — Curious Explore Phone
+Visited memory across sessions, novelty-first, no repeats, runs until STOP (3-hour cap).
+
+## v11.4.0 — Actual AI steering
+Sustained wheel-arc steer hold, tree/house/barrier avoidance, steering strength, no blind driving.
+
+## v11.3.0 — Retro voices
+Old Computer default, Original AI / Retro Robot / 2000s TTS / Arcade / Deep Machine.
+
+## v11.2.0 — Explore Phone fix
+Separate human-like explore (short taps only); FlexicX holds no longer leak into explore/delete UI.
+
+## v11.1.0 — Piano adaptive + ad close, Cuphead beta, voice talk-back
+## v11.0.0 — Ultimate Player: Piano Tiles + Cuphead modes
+## v10.0.0 — Always-vision autonomous phone agent, setup checklist, public-try polish
+## v5.1.0 / v5.0.0 — Premium menu, speak in-game, explore/curves, open FlexicX & choose map
+## v2.6.0 — AI DRIVE only, right-turn fix, vision avoid, auto repair/reverse, big landscape STOP
+## v2.5.0 — Direct SmolLM2/Qwen3 model cards, RAM fix
+## v2.4.0 — Both offline models via LiteRT-LM
+## v2.3.0 — Simpler UI + download progress
+## v2.2.0 — Offline Qwen3 download in app
+## v2.1.0 — Local-first, screen-to-cloud OFF
+## v2.0.0 — Sustained holds, AI model options, Barrier Aware
+## v1.5.0 — Smaller G bubble, drag-to-X remove
+## v1.4.0 — Denied-accessibility fallback / coach mode
+## v1.3.0 — Game-edition menu, floating G bubble
+## v1.2.0 — FlexicX preset (steering left, pedals right)
+## v1.1.0 — Driving modes + calibration
+## v1.0.0 — First agent: chat/voice, accessibility control, daily intents, safety STOP

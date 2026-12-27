@@ -1,0 +1,28 @@
+# Signing / secrets — never commit
+*.keystore
+*.jks
+debug.keystore
+keystore.properties
+local.properties
+.env
+*.env
+
+# Offline models / firmware — download in app, never commit
+*.litertlm
+*.task
+*.bin
+*.gguf
+*.ipsw
+
+# APKs are GitHub Release assets, not repo files
+*.apk
+*.idsig
+*.aab
+
+# Build output
+build/
+*.class
+*.dex
+
+# User data / logs
+*.log
