@@ -1,5 +1,8 @@
 # Aero AI
 
+> ⚠️ **Beta / Still Testing — Expect bugs.** Aero AI is still being tested and still needs fixes. Supervise it, expect crashes/mistakes, and use STOP if it misbehaves.
+
+
 **Aero AI** (formerly GlitchAI Agent, v1.0–v12.0; renamed at v12.1) is an Android phone-agent
 built for Caleb's Oppo A58. It talks back in a male old-computer voice, sees the screen
 on-phone, and — only when you tell it to — drives FlexicX, plays Piano Tiles and Cuphead,

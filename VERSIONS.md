@@ -1,5 +1,8 @@
 # Aero AI — all versions
 
+> ⚠️ **Beta / Still Testing — Expect bugs.** Aero AI is still being tested and still needs fixes. Supervise it, expect crashes/mistakes, and use STOP if it misbehaves.
+
+
 Formerly GlitchAI Agent (v1.0–v12.0). Renamed **Aero AI** at v12.1. Same package `com.glitchx.glitchai`, same signing cert, updates in place, downloaded offline models kept.
 
 APKs are GitHub **Release assets** (one release per version), not committed to the repo — see `releases/UPLOAD-CHECKLIST.md`.

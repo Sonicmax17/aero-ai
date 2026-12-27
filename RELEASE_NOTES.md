@@ -1,5 +1,8 @@
 # Release notes
 
+> ⚠️ **Beta / Still Testing — Expect bugs.** Aero AI is still being tested and still needs fixes. Supervise it, expect crashes/mistakes, and use STOP if it misbehaves.
+
+
 ## v12.1.0 — Aero AI (rebrand)
 - Renamed GlitchAI Agent → **Aero AI**: app label, premium UI branding, floating bubble
   **G → A**, A launcher icon, voice test/intro says Aero AI.
