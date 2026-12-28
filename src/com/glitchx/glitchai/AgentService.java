@@ -333,12 +333,12 @@ public class AgentService extends AccessibilityService {
             bubblePanel.setPadding(dp(14),dp(12),dp(14),dp(12));
             bubblePanel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); bubblePanel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText("✦ Aero AI · PREMIUM v12.1 · 👁 vision always ON");
+            head.setText("✦ Aero AI · PREMIUM v12.2 · 🎹 Piano · ☕ Cuphead");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             bubblePanel.addView(head);
             TextView sub = new TextView(this);
-            sub.setText((phoneExploring?"📱 EXPLORING PHONE · curious, no repeats · "+phoneAppsOpened+" apps":cupPlaying?"☕ CUPHEAD · "+cupState+" · deaths "+cupDeaths:driving?"🤖 AI DRIVING":autonomous?"🤖 EXPLORING":"Ready")+" · "+(VisionService.fresh()?"👁 Vision ON ("+VisionService.source+")":"👁 Vision starting…")+" · speak or tap · "+AiClient.modeBadge(this)+(lastVoice.isEmpty()?"":" · heard: "+lastVoice));
+            sub.setText((pianoPlaying?"🎹 PIANO TILES · notes "+pianoHits+" · misses "+pianoMisses:phoneExploring?"📱 EXPLORING PHONE · curious, no repeats · "+phoneAppsOpened+" apps":cupPlaying?"☕ CUPHEAD · "+cupState+" · deaths "+cupDeaths:driving?"🤖 AI DRIVING":autonomous?"🤖 EXPLORING":"Ready")+" · "+(VisionService.fresh()?"👁 Vision ON ("+VisionService.source+")":"👁 Vision starting…")+" · speak or tap · "+AiClient.modeBadge(this)+(lastVoice.isEmpty()?"":" · heard: "+lastVoice));
             sub.setTextColor(Color.rgb(154,162,166)); sub.setTextSize(13);
             bubblePanel.addView(sub);
             int card = Color.rgb(46,50,54);
@@ -349,6 +349,13 @@ public class AgentService extends AccessibilityService {
             Button speakBtn = panelBtn(listening?"🎤 Listening… say drive / brake / stop":"🎤 Speak — drive, brake, repair, stop", Color.rgb(126,92,255), this::startVoiceCommand);
             speakBtn.setTextSize(18); speakBtn.setPadding(dp(14),dp(16),dp(14),dp(16));
             bubblePanel.addView(speakBtn);
+            // v12.2: Piano/Cuphead were ~25 buttons down the scroll. BIG, right under Speak.
+            Button pianoBtn = panelBtn("🎹 PIANO TILES MODE — tap to play", Color.rgb(90,60,180), () -> startPianoTiles(1));
+            pianoBtn.setTextSize(19); pianoBtn.setPadding(dp(14),dp(18),dp(14),dp(18));
+            bubblePanel.addView(pianoBtn);
+            Button cupBtn = panelBtn("☕ CUPHEAD MODE — whole game, tap to play", Color.rgb(180,70,40), () -> startCuphead(false));
+            cupBtn.setTextSize(19); cupBtn.setPadding(dp(14),dp(18),dp(14),dp(18));
+            bubblePanel.addView(cupBtn);
             bubblePanel.addView(panelBtn(Voice.enabled(this)?"🔊 AI voice ON — tap to mute":"🔇 AI voice muted — tap to unmute", card, ()->{ Voice.toggle(this); }));
             bubblePanel.addView(panelBtn("🖥 Retro voice: "+Voice.preset(this)+" — tap to change", card, ()->{ String n=Voice.cycleRetro(this); Voice.speak(this,n+" voice online."); Voice.toast(this, "🖥 "+n, false); }));
             bubblePanel.addView(panelBtn("🎮 Open FlexicX & play a map (AI does it)", Color.rgb(20,130,90), () -> openFlexicxAutonomous("any")));
@@ -370,11 +377,9 @@ public class AgentService extends AccessibilityService {
             bubblePanel.addView(panelBtn("💪 Steering strength + (turn MORE)", card, () -> adjustSteerStrength(0.2f)));
             bubblePanel.addView(panelBtn("TEST: Hold GAS 3s (forward)", card, this::holdGasTest));
             bubblePanel.addView(panelBtn("Show control markers 8s", card, this::showMarkers));
-            bubblePanel.addView(panelBtn("🎹 Piano Tiles AI — centre tap + ad close", Color.rgb(90,60,180), () -> startPianoTiles(1)));
             bubblePanel.addView(panelBtn("🎹 Piano column lines TEST 8s", card, this::showPianoColumnLines));
             bubblePanel.addView(panelBtn("🎹 Piano board narrower (edges in)", card, () -> pianoBoardCalibrate("narrow")));
             bubblePanel.addView(panelBtn("🎹 Piano board wider (edges out)", card, () -> pianoBoardCalibrate("wide")));
-            bubblePanel.addView(panelBtn("☕ Cuphead — navigate WHOLE game (menu/map/boss)", Color.rgb(180,70,40), () -> startCuphead(false)));
             bubblePanel.addView(panelBtn("☕ Cuphead boss fight only (already in level)", card, () -> startCuphead(true)));
             bubblePanel.addView(panelBtn("☕ Cuphead control markers 8s", card, this::showCupheadMarkers));
             bubblePanel.addView(panelBtn("☕ Apply Cuphead beta preset (screenshot layout)", card, ()->{ applyCupheadBetaPreset(); Voice.toast(this,"☕ Cuphead beta preset applied: joystick 24/80, ENTER 85/82, BACK 75/83, shoot/EX/dash right cluster.",true); }));

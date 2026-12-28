@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         scroll.addView(root); setContentView(scroll);
         showPage("home");
         handleVisionDriveIntent(getIntent());
-        say("Hi Caleb! v12 Cuphead beta preset from your screenshots: joystick drag, ENTER/BACK, START menu, map, plane boss. No Z spam, never trash. Male Old Computer voice, no talking text.");
+        say("Hi Caleb! v12.2: Piano Tiles and Cuphead are now BIG buttons on home and in the A menu — no hunting. Tap one, switch to the game, hand near A STOP.");
         uiHandler.post(dlPoll);
     }
     @Override protected void onNewIntent(Intent i) {
@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
                 {"💾 Save routine","routine_save"},{"⚙ Phone Settings","settings"},
             })); break;
         default: // home
-            header("✦ Aero AI","ULTIMATE PLAYER · v12.1.0 · 👁 vision always ON · speak in-game with A",false);
+            header("✦ Aero AI","ULTIMATE PLAYER · v12.2.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
             Button hero=bigBtn("🤖  AI DRIVE  —  offline AI + vision", GRN);
             hero.setTextSize(20); hero.setPadding(24,34,24,34);
             hero.setBackground(gradient(Color.rgb(24,150,92), Color.rgb(18,92,120), 24));
@@ -236,6 +236,16 @@ public class MainActivity extends Activity {
             Button speakHero=bigBtn("🎤  Speak to Aero AI", VIOLET);
             speakHero.setBackground(gradient(VIOLET, Color.rgb(52,92,220), 24));
             speakHero.setOnClickListener(v->voiceInput()); root.addView(speakHero);
+            // v12.2 Caleb: Piano/Cuphead were buried in Play page. BIG direct home buttons.
+            Button pianoHero=bigBtn("🎹  PIANO TILES MODE  —  tap to play", Color.rgb(90,60,180));
+            pianoHero.setTextSize(20); pianoHero.setPadding(24,34,24,34);
+            pianoHero.setBackground(gradient(Color.rgb(110,70,210), Color.rgb(60,40,150), 24));
+            pianoHero.setOnClickListener(v->quick("piano_ai")); root.addView(pianoHero);
+            Button cupHero=bigBtn("☕  CUPHEAD MODE  —  tap to play", Color.rgb(180,70,40));
+            cupHero.setTextSize(20); cupHero.setPadding(24,34,24,34);
+            cupHero.setBackground(gradient(Color.rgb(210,90,45), Color.rgb(150,45,35), 24));
+            cupHero.setOnClickListener(v->quick("cuphead_ai")); root.addView(cupHero);
+            root.addView(tv("🎹 Piano: switch to Piano Tiles after tapping.  ☕ Cuphead: switch to Cuphead (menu/map/boss).  ■ STOP is in the A menu.",14,ACC,false));
             root.addView(setupChecklistCard());
             root.addView(tileRow(
                 new String[]{"🏎 Drive","FlexicX Cruise / Fast\nBarrier Aware","page_drive"},

@@ -56,3 +56,7 @@ Separate human-like explore (short taps only); FlexicX holds no longer leak into
 ## v1.2.0 — FlexicX preset (steering left, pedals right)
 ## v1.1.0 — Driving modes + calibration
 ## v1.0.0 — First agent: chat/voice, accessibility control, daily intents, safety STOP
+
+## Aero AI v12.2.0 — Beta / Still Testing — Expect bugs
+
+Piano Tiles + Cuphead BIG direct buttons on home and floating A panel (were buried in Play page / missing from overlay A menu). APK aero-ai-v12.2-FINAL.apk 24163193 bytes MD5 45c66d4402db65f03e60bdc015f1e978. Updates over v12.1 in place.

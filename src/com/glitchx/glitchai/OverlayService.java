@@ -179,13 +179,13 @@ public class OverlayService extends Service {
             panel.setPadding(dp(14),dp(12),dp(14),dp(12));
             panel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); panel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText(AgentService.isRunning() ? "✦ Aero AI · PREMIUM v12.1 · 👁 vision always ON" : "✦ Aero AI · COACH (no accessibility)");
+            head.setText(AgentService.isRunning() ? "✦ Aero AI · PREMIUM v12.2 · 🎹 Piano · ☕ Cuphead" : "✦ Aero AI v12.2 · COACH (no accessibility)");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             panel.addView(head);
             TextView sub = new TextView(this);
             sub.setText(AgentService.isRunning()
-                ? "Drive, play, or use the phone · " + AiClient.modeBadge(this)
+                ? "🎹 Piano · ☕ Cuphead · drive · explore · " + AiClient.modeBadge(this)
                 : "Coach only: I show moves/timers, you tap the game. I cannot tap inside other apps without accessibility.");
             sub.setTextColor(Color.rgb(154,162,166)); sub.setTextSize(13);
             panel.addView(sub);
@@ -199,6 +199,16 @@ public class OverlayService extends Service {
                 () -> { if (AgentService.isRunning()) AgentService.instance.startVoiceCommand(); else openGlitchAI(); });
             speakBtn.setTextSize(18); speakBtn.setPadding(dp(14),dp(16),dp(14),dp(16));
             panel.addView(speakBtn);
+            // v12.2 Caleb: Piano/Cuphead missing from A menu. BIG direct buttons, right under Speak.
+            Button pianoBtn = panelBtn("🎹 PIANO TILES MODE — tap to play", Color.rgb(90,60,180),
+                () -> { if (AgentService.isRunning()) AgentService.instance.startPianoTiles(1); else openGlitchAI(); });
+            pianoBtn.setTextSize(19); pianoBtn.setPadding(dp(14),dp(18),dp(14),dp(18));
+            panel.addView(pianoBtn);
+            Button cupBtn = panelBtn("☕ CUPHEAD MODE — whole game, tap to play", Color.rgb(180,70,40),
+                () -> { if (AgentService.isRunning()) AgentService.instance.startCuphead(false); else openGlitchAI(); });
+            cupBtn.setTextSize(19); cupBtn.setPadding(dp(14),dp(18),dp(14),dp(18));
+            panel.addView(cupBtn);
+            if (!AgentService.isRunning()) panel.addView(panelBtn("⚠ Piano/Cuphead need Accessibility ON — tap to open Aero AI setup", card, this::openGlitchAI));
             if (AgentService.isRunning()) {
                 panel.addView(panelBtn("🎮 Open FlexicX & play a map (AI does it)", Color.rgb(20,130,90), () -> AgentService.instance.openFlexicxAutonomous("any")));
                 panel.addView(panelBtn("👁 Vision always: " + (AgentService.instance.visionAlwaysOn()?"ON":"OFF"), card, () -> AgentService.instance.toggleVisionAlwaysOn()));

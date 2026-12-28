@@ -132,3 +132,7 @@ Copied into `docs/versions/`:
 - glitchai-v12.0-ui-preview.png (20936 bytes)
 
 Not included anywhere: signing keystore, API keys, offline model files (.litertlm), IPSW files, user data.
+
+## Aero AI v12.2.0 — Beta / Still Testing — Expect bugs
+
+Piano Tiles + Cuphead BIG direct buttons on home and floating A panel (were buried in Play page / missing from overlay A menu). APK aero-ai-v12.2-FINAL.apk 24163193 bytes MD5 45c66d4402db65f03e60bdc015f1e978. Updates over v12.1 in place.
