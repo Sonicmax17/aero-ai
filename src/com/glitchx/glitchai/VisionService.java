@@ -58,6 +58,9 @@ public class VisionService extends Service {
     // v12 Cuphead beta screenshot hints: START menu is near-black centre;
     // map/plane are blue water/sky. On-phone colour fractions only.
     public static volatile float cupDarkMenu = 0f, cupBlue = 0f;
+    // v12.5: cream death/victory/difficulty card centre fraction (Caleb video:
+    // RETRY/EXIT TO MAP/QUIT GAME card was classified UNKNOWN in boss).
+    public static volatile float cupCard = 0f;
     private static int prevPianoCol = -1; private static float prevPianoY = 0f; private static long prevPianoAt = 0;
     // v11.8 Piano left-column fix: per-column tile-segment queue with stable
     // track IDs. Caleb: notes on the full left were missed / white-tapped.
@@ -399,6 +402,14 @@ public class VisionService extends Service {
             }
             cupDarkMenu=(float)(dark/Math.max(1,darkAll));
             cupBlue=(float)(blue/Math.max(1,blueAll));
+            double card=0,cardAll=0;
+            for(int gy=0;gy<20;gy++) for(int gx=0;gx<20;gx++){
+                float fx=0.36f+0.28f*gx/19f, fy=0.14f+0.72f*gy/19f;
+                int col=px.get((int)(w*fx),(int)(h*fy));
+                int r=(col>>16)&255,g=(col>>8)&255,b=col&255;
+                cardAll++; if(r>195&&g>175&&b>140&&r-b>18&&r-g<55) card++;
+            }
+            cupCard=(float)(card/Math.max(1,cardAll));
             double tot=left+right;
             cupThreatScore=(float)Math.min(1,tot/Math.max(1,all)*18);
             cupThreat=tot<3?0:(float)((right-left)/tot);

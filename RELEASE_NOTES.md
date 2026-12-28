@@ -3,6 +3,20 @@
 > ⚠️ **Beta / Still Testing — Expect bugs.** Aero AI is still being tested and still needs fixes. Supervise it, expect crashes/mistakes, and use STOP if it misbehaves.
 
 
+## v12.5.0 — Cuphead shooting fix
+Boss detection promotion (was UNKNOWN in boss, no shooting), sustained shoot hold,
+avoid attacks, Normal difficulty not Simple, death-card RETRY only, SHOOTING YES/NO
+status, TEST SHOOT hold calibration. Beta / Still Testing — Expect bugs.
+
+## v12.4.0 — Piano screen-middle press
+Notes pressed at middle-of-screen line. Beta / Still Testing — Expect bugs.
+
+## v12.3.0 — Qwen3 fix
+LiteRT-LM 0.19 so Qwen3 loads, SmolLM2 fallback. Beta / Still Testing — Expect bugs.
+
+## v12.2.0 — Piano/Cuphead menu fix
+Big direct Piano Tiles + Cuphead buttons home/A menu. Beta / Still Testing — Expect bugs.
+
 ## v12.1.0 — Aero AI (rebrand)
 - Renamed GlitchAI Agent → **Aero AI**: app label, premium UI branding, floating bubble
   **G → A**, A launcher icon, voice test/intro says Aero AI.

@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         scroll.addView(root); setContentView(scroll);
         showPage("home");
         handleVisionDriveIntent(getIntent());
-        say("Hi Caleb! v12.4: Piano Tiles now presses each note at the MIDDLE OF THE SCREEN line, not the middle of the note. Qwen3 fix from v12.3 stays.");
+        say("Hi Caleb! v12.5: Cuphead actually shoots now — boss detection fixed, sustained shoot hold, Normal difficulty not Simple, avoid attacks. Piano screen-middle + Qwen3 stay.");
         uiHandler.post(dlPoll);
     }
     @Override protected void onNewIntent(Intent i) {
@@ -127,7 +127,7 @@ public class MainActivity extends Activity {
                 {"🎹 Column lines TEST 8s","piano_lines"},{"🎹 Board narrower","piano_narrow"},
                 {"🎹 Board wider","piano_wide"},{"🎹 Board reset","piano_board_reset"},
                 {"☕ Cuphead navigate WHOLE game","cuphead_ai"},{"☕ Cuphead boss only","cuphead_boss"},
-                {"☕ Cuphead markers 8s","cup_markers"},{"☕ Cuphead beta preset","cup_preset"},{"☕ Cuphead calibrate","cup_cal"},
+                {"☕ Cuphead markers 8s","cup_markers"},{"☕ TEST SHOOT hold 3s","cup_test_shoot"},{"☕ Cuphead beta preset","cup_preset"},{"☕ Cuphead calibrate","cup_cal"},
             })); break;
         case "daily":
             header("📱 Daily","Use the phone for me",true);
@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
                 {"💾 Save routine","routine_save"},{"⚙ Phone Settings","settings"},
             })); break;
         default: // home
-            header("✦ Aero AI","ULTIMATE PLAYER · v12.4.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
+            header("✦ Aero AI","ULTIMATE PLAYER · v12.5.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
             Button hero=bigBtn("🤖  AI DRIVE  —  offline AI + vision", GRN);
             hero.setTextSize(20); hero.setPadding(24,34,24,34);
             hero.setBackground(gradient(Color.rgb(24,150,92), Color.rgb(18,92,120), 24));
@@ -696,6 +696,7 @@ public class MainActivity extends Activity {
             case "cuphead_boss": if(needService()){AgentService.instance.startCuphead(true); say("☕ Cuphead boss only in 1.2s. Already in a level: shoot, avoid, jump/dash, parry pink.");} break;
             case "cup_markers": if(needService()){AgentService.instance.showCupheadMarkers(); say("☕ Cuphead beta markers 8s. Screenshot over game: JOY, START, CARDS, PAUSE, SWITCH, BOMB, EX, BACK, ENTER, LOCK, SHOOT, DASH on your screenshot buttons.");} break;
             case "cup_preset": if(needService()){AgentService.instance.applyCupheadBetaPreset(); say("☕ Cuphead beta screenshot preset applied: joystick 24/80 drag, ENTER 85/82, BACK 75/83, START 52/35, shoot 75/87, EX 77/68, dash 86/87, lock 66/89, pause top-right.");} break;
+            case "cup_test_shoot": if(needService()){AgentService.instance.testCupheadShoot(); say("☕ TEST SHOOT hold 3s in 1.2s. Switch to Cuphead boss, watch bullets. No bullets = screenshot markers, calibrate SHOOT.");} break;
             case "cup_cal": cupheadCalibrate(); break;
             case "guide_restricted": restrictedGuide(); break;
             case "guide_permissions": permissionsGuide(); break;

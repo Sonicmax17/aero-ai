@@ -143,3 +143,7 @@ Qwen3 fix: current Qwen3 dynamic INT4 file needs LiteRT-LM 0.18+ CPU / 0.19+ GPU
 ## Aero AI v12.4.0 — Beta / Still Testing — Expect bugs
 
 Piano Tiles screen-middle press: notes pressed in their column AT the middle-of-screen line (50%) as they cross it, not when the tile centre reaches 55%. Every column incl. left, up to 4 at once, rescue tap if a frame jump skips the line, old saved trigger ignored. Qwen3 fix stays. APK aero-ai-v12.4-FINAL.apk 24158890 bytes MD5 18032bae1316187640e3cec2e5a4b5e9. Updates over v12.3 in place, models kept. Untested on Oppo A58.
+
+## Aero AI v12.5.0 — Beta / Still Testing — Expect bugs
+
+Cuphead shooting fix: video showed CUPHEAD UNKNOWN in plane boss, HP falling, no bullets (boss tick never ran; Qwen3 is not the Cuphead reflex loop). Boss promotion from threat/motion, sustained 950ms shoot hold max 3 strokes, avoid attacks (threat-away move + dodge dash), Normal difficulty not Simple, cream death card RETRY only, SHOOTING YES/NO status, TEST SHOOT hold 3s calibration. Piano screen-middle + Qwen3 stay. APK aero-ai-v12.5-FINAL.apk 24158890 bytes MD5 604fcd1f007f2894e9e68ff739e379bd. Updates over v12.4 in place, models kept. Untested on Oppo A58.

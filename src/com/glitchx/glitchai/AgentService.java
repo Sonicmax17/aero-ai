@@ -77,6 +77,11 @@ public class AgentService extends AccessibilityService {
     private int cupNavStep=0, cupSameState=0, cupConfirmStreak=0, cupDeaths=0, cupLevels=0;
     private boolean cupBossOnly=false, cupEnteredLevel=false;
     private long cupLastExAt=0, cupLastSwitchAt=0; private int cupBossTicks=0;
+    // v12.5 Caleb video: pill said CUPHEAD UNKNOWN during plane boss, HP fell,
+    // no bullets. Boss tick never ran (unknown explore) + shoot hold was
+    // fragmented 460ms/tick with up to 6 overlapping strokes incl. lock tap.
+    private volatile boolean cupShooting=false, cupShootOk=false;
+    private int cupUnknownBossStreak=0; private long cupAwaitDifficultyUntil=0;
     private volatile boolean phoneExploring=false; private int phoneStep=0; private long phoneStartedAt=0; private String phoneGoal="";
     private final java.util.HashSet<String> phoneVisited=new java.util.HashSet<>(); private String phoneCurrentApp="";
     // v11.5 curiosity memory: visited apps persist across sessions, screens/
@@ -333,12 +338,12 @@ public class AgentService extends AccessibilityService {
             bubblePanel.setPadding(dp(14),dp(12),dp(14),dp(12));
             bubblePanel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); bubblePanel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText("✦ Aero AI · PREMIUM v12.4 · 🎹 Piano · ☕ Cuphead");
+            head.setText("✦ Aero AI · PREMIUM v12.5 · 🎹 Piano · ☕ Cuphead");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             bubblePanel.addView(head);
             TextView sub = new TextView(this);
-            sub.setText((pianoPlaying?"🎹 PIANO TILES · notes "+pianoHits+" · misses "+pianoMisses:phoneExploring?"📱 EXPLORING PHONE · curious, no repeats · "+phoneAppsOpened+" apps":cupPlaying?"☕ CUPHEAD · "+cupState+" · deaths "+cupDeaths:driving?"🤖 AI DRIVING":autonomous?"🤖 EXPLORING":"Ready")+" · "+(VisionService.fresh()?"👁 Vision ON ("+VisionService.source+")":"👁 Vision starting…")+" · speak or tap · "+AiClient.modeBadge(this)+(lastVoice.isEmpty()?"":" · heard: "+lastVoice));
+            sub.setText((pianoPlaying?"🎹 PIANO TILES · notes "+pianoHits+" · misses "+pianoMisses:phoneExploring?"📱 EXPLORING PHONE · curious, no repeats · "+phoneAppsOpened+" apps":cupPlaying?"☕ CUPHEAD · "+cupState+" · SHOOTING "+(cupShooting?"YES":"NO")+" · deaths "+cupDeaths:driving?"🤖 AI DRIVING":autonomous?"🤖 EXPLORING":"Ready")+" · "+(VisionService.fresh()?"👁 Vision ON ("+VisionService.source+")":"👁 Vision starting…")+" · speak or tap · "+AiClient.modeBadge(this)+(lastVoice.isEmpty()?"":" · heard: "+lastVoice));
             sub.setTextColor(Color.rgb(154,162,166)); sub.setTextSize(13);
             bubblePanel.addView(sub);
             int card = Color.rgb(46,50,54);
@@ -382,6 +387,7 @@ public class AgentService extends AccessibilityService {
             bubblePanel.addView(panelBtn("🎹 Piano board wider (edges out)", card, () -> pianoBoardCalibrate("wide")));
             bubblePanel.addView(panelBtn("☕ Cuphead boss fight only (already in level)", card, () -> startCuphead(true)));
             bubblePanel.addView(panelBtn("☕ Cuphead control markers 8s", card, this::showCupheadMarkers));
+            bubblePanel.addView(panelBtn("☕ TEST Cuphead SHOOT hold 3s (watch bullets)", Color.rgb(180,70,40), this::testCupheadShoot));
             bubblePanel.addView(panelBtn("☕ Apply Cuphead beta preset (screenshot layout)", card, ()->{ applyCupheadBetaPreset(); Voice.toast(this,"☕ Cuphead beta preset applied: joystick 24/80, ENTER 85/82, BACK 75/83, shoot/EX/dash right cluster.",true); }));
             bubblePanel.addView(panelBtn("Play: Minecraft helper", card, this::minecraftHelper));
             bubblePanel.addView(panelBtn("Play: Roblox helper", card, this::robloxHelper));
@@ -1295,7 +1301,7 @@ public class AgentService extends AccessibilityService {
             : "☕ Cuphead v12 beta preset: joystick drag, ENTER/BACK, START menu, map walk, plane/ground boss shoot+EX+dodge. No Z spam, never trash. A STOP anytime.", true);
         Voice.speak(this,bossOnly?"Cuphead boss fight. I will shoot and avoid attacks."
             :"Cuphead. I will navigate the whole game. Menu, map, then boss.");
-        applyCupheadBetaPreset(); cupBossTicks=0; log("Cuphead v12.0 beta-preset start bossOnly="+bossOnly+" vision="+VisionService.gameStatusText());
+        applyCupheadBetaPreset(); cupBossTicks=0; cupShooting=false; cupShootOk=false; cupUnknownBossStreak=0; cupAwaitDifficultyUntil=0; log("Cuphead v12.5 start bossOnly="+bossOnly+" vision="+VisionService.gameStatusText());
         handler.postDelayed(this::cupTick,1200);
     }
     // Classify the Cuphead screen. Accessibility text first (exact menu
@@ -1323,11 +1329,23 @@ public class AgentService extends AccessibilityService {
                 ||low.contains("floral fury")||low.contains("threatenin")) return "level_intro";
         if(low.contains("elder kettle")||low.contains("mugman")||low.contains("cuphead:")
                 ||low.contains("devil")&&low.contains("...")) return "dialogue";
+        // v12.5 difficulty: Caleb "it even selected simple instead of normal".
+        // Unknown-explore joystick up + confirm moved highlight to Simple.
+        if(low.contains("simple")&&low.contains("normal")) return "difficulty";
         if(low.contains("world")||low.contains("isle")||low.contains("map")) return "map";
+        // Death/victory cream card (video: RETRY/EXIT TO MAP/QUIT GAME).
+        if(cupEnteredLevel && VisionService.fresh() && VisionService.cupCard>0.42f
+                && motion<0.03f && System.currentTimeMillis()>cupAwaitDifficultyUntil) return "death";
+        // v12.5 boss promotion: sustained threat/motion on a canvas screen
+        // that is not menu/card = boss, even if whole-game mode was started
+        // already inside the level (video pill: UNKNOWN, no shooting).
+        if(cupUnknownBossStreak>=2) return "boss";
         if(VisionService.fresh() && VisionService.cupDarkMenu>0.58f && !cupEnteredLevel) return "menu";
         if(cupState.equals("boss")||cupState.equals("level_intro")) return "boss";
+        // Plane-boss sky is blue too: blue only means map from map/menu,
+        // never from unknown (that stole boss screens into map-walk).
         if(!cupEnteredLevel && VisionService.fresh() && VisionService.cupBlue>0.34f
-                && (cupState.equals("map")||cupState.equals("menu")||cupState.equals("unknown"))) return "map";
+                && (cupState.equals("map")||cupState.equals("menu"))) return "map";
         if(cupEnteredLevel && score>0.14f) return "boss";
         if(cupState.equals("map")||cupState.equals("dialogue")||cupState.equals("menu")) return cupState;
         return "unknown";
@@ -1382,7 +1400,14 @@ public class AgentService extends AccessibilityService {
         String screen=readScreen();
         String low=screen==null?"":screen.toLowerCase(Locale.US);
         boolean noText=low.contains("no readable")||low.contains("no screen text")||low.trim().length()<4;
+        // Boss-promotion streak (see cupClassify): canvas + threat/motion,
+        // not dark menu, not cream card, not just-entered difficulty window.
+        if(fresh && noText && VisionService.cupDarkMenu<0.58f && VisionService.cupCard<0.42f
+                && now>cupAwaitDifficultyUntil
+                && (score>0.14f||(motion>0.02f&&VisionService.cupBlue<0.40f)))
+            cupUnknownBossStreak++; else if(score<=0.03f&&motion<=0.008f) cupUnknownBossStreak=0;
         String state=cupBossOnly?"boss":cupClassify(noText?"":low,score,motion);
+        if(!state.equals("boss")) cupShooting=false;
         // Fingerprint change = screen actually changed; reset nav step so
         // exploration restarts instead of repeating the same input.
         String fp=state+"|"+(noText?"canvas":String.valueOf(low.hashCode()))
@@ -1392,12 +1417,12 @@ public class AgentService extends AccessibilityService {
         if(visionStatusView!=null && !Voice.isSpeaking()){
             visionStatusView.setVisibility(android.view.View.VISIBLE);
             visionStatusView.setText("☕ CUPHEAD · "+cupState.toUpperCase(Locale.US)
-                +(Voice.showText(this)?" · threat "+String.format(Locale.US,"%.2f",score)
-                +" · motion "+String.format(Locale.US,"%.3f",motion)+" · step "+cupNavStep:""));
+                +" · SHOOTING "+(cupShooting?(cupShootOk?"YES":"YES? gesture refused"):"NO")
+                +" · threat "+String.format(Locale.US,"%.2f",score));
         }
         long delay=650;
         switch(state){
-            case "boss": cupBossTick(); delay=470; break;
+            case "boss": cupBossTick(); delay=900; break;
             case "level_intro":
                 // Ready... WALLOP intro: wait, do not mash buttons.
                 if(now-cupStateSince>3500) cupSetState("boss");
@@ -1414,6 +1439,14 @@ public class AgentService extends AccessibilityService {
                     if(now-cupLastNavAt>=1500){ tapXY(st[0],st[1],"cuphead tap START menu item"); cupLastNavAt=now; }
                 } else cupConfirm("menu START selected");
                 cupNavStep++; delay=1700; break; }
+            case "difficulty": {
+                // Select NORMAL, never Simple: tap Normal label if exposed;
+                // otherwise confirm WITHOUT joystick movement (default
+                // highlight is Normal; moving up selected Simple in v12.4).
+                if(!cupTapLabel(new String[]{"Normal"},"difficulty NORMAL not Simple"))
+                    cupConfirm("difficulty default NORMAL (no joystick move)");
+                cupAwaitDifficultyUntil=now+4000; cupEnteredLevel=true;
+                delay=1600; break; }
             case "dialogue":
                 cupConfirm("dialogue advance (spaced)");
                 delay=1500; break;
@@ -1444,14 +1477,21 @@ public class AgentService extends AccessibilityService {
                 // Walk the overworld: hold a direction, release, try enter.
                 // Direction rotates so we explore nodes instead of one spot.
                 String[] dirs={"right","upright","up","right","downright","left","upleft","down","right","up"};
-                if(cupNavStep%3==2){ cupConfirm("map ENTER level node"); }
+                if(cupNavStep%3==2){ if(cupConfirm("map ENTER level node")) cupAwaitDifficultyUntil=now+7000; }
                 else cupMove(dirs[(cupNavStep/3)%dirs.length],1150);
                 cupNavStep++; delay=1400; break; }
             default: { // unknown canvas screen: explore, never spam one button
-                if(score>0.22f && cupEnteredLevel){ cupSetState("boss"); cupBossTick(); delay=470; break; }
+                if(score>0.22f && cupEnteredLevel){ cupSetState("boss"); cupBossTick(); delay=900; break; }
                 // Cycle: observe -> confirm once -> walk right -> confirm ->
                 // walk up -> confirm -> walk left/down -> cancel. Each input
                 // is spaced and different; screen change resets via state.
+                if(now<=cupAwaitDifficultyUntil){
+                    // Just entered a level node: difficulty card may be up.
+                    // Confirm once with NO joystick move = Normal default,
+                    // never Simple. Then boss promotion takes over.
+                    cupConfirm("difficulty window NORMAL default (no joystick)");
+                    cupNavStep++; delay=1500; break;
+                }
                 int phase=cupNavStep%8;
                 if(phase==0){ /* observe one tick */ }
                 else if(phase==1||phase==3||phase==5) cupConfirm("unknown explore phase "+phase);
@@ -1476,40 +1516,57 @@ public class AgentService extends AccessibilityService {
     private void cupBossTick(){
         cupBossTicks++;
         float[] shoot=ctlPx("cup_shoot",0.75f,0.87f), dash=ctlPx("cup_dash",0.86f,0.87f);
-        float[] ex=ctlPx("cup_ex",0.77f,0.68f), lock=ctlPx("cup_lock",0.66f,0.89f);
-        float[] bomb=ctlPx("cup_bomb",0.86f,0.61f);
+        float[] ex=ctlPx("cup_ex",0.77f,0.68f);
         boolean fresh=VisionService.fresh();
         float threat=fresh?VisionService.cupThreat:0f;
         float score=fresh?VisionService.cupThreatScore:0f;
         float pink=fresh?VisionService.cupPinkScore:0f;
         float pinkX=fresh?VisionService.cupPinkX:-1f, pinkY=fresh?VisionService.cupPinkY:-1f;
         long now=System.currentTimeMillis();
-        // Move away from threat mass; alternate vertical lane for plane boss.
+        // Avoid attacks: move away from threat mass, change vertical lane
+        // (plane) / reposition (ground), dash when threat is close/high.
         String dir;
         if(threat>0.16f) dir=(cupBossTicks%4<2)?"left":"downleft";
         else if(threat<-0.16f) dir=(cupBossTicks%4<2)?"right":"upright";
-        else dir=(cupBossTicks%6<3)?"up":"down"; // plane lane change / ground reposition
+        else dir=(cupBossTicks%6<3)?"up":"down";
+        // v12.5 sustained shoot: ONE 950ms segment, shoot held the WHOLE
+        // segment (was 460ms bursts), max 3 strokes (joystick + shoot +
+        // ONE action). No lock/aim tap (stationary aim = not shooting),
+        // no bomb/switch taps stealing the gesture.
+        final int SEG=950;
         java.util.ArrayList<float[]> strokes=new java.util.ArrayList<>();
-        strokes.add(cupJoyStroke(dir,0,430));
-        strokes.add(new float[]{shoot[0],shoot[1],shoot[0],shoot[1]+3,0,460}); // hold shoot
+        strokes.add(cupJoyStroke(dir,0,SEG));
+        strokes.add(new float[]{shoot[0],shoot[1],shoot[0],shoot[1]+3,0,SEG}); // HOLD SHOOT
         boolean pinkNear=pink>0.16f && pinkX>0.28f && pinkX<0.72f && pinkY>0.30f && pinkY<0.82f;
-        if(pinkNear){ // jump/dash into pink = parry in this port cluster
-            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,70,130});
-            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,230,120});
-        } else if(score>0.38f){
-            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,90,130}); // dodge
+        String action="none";
+        if(pinkNear){ action="parry-dash";
+            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,300,140});
+        } else if(score>0.34f){ action="dodge-dash";
+            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,180,140});
+        } else if(score>0.26f && now-cupLastExAt>7000){ action="EX"; cupLastExAt=now;
+            strokes.add(new float[]{ex[0],ex[1],ex[0],ex[1]+3,250,140});
+        } else if(cupBossTicks%3==0){ action="jump-dash";
+            strokes.add(new float[]{dash[0],dash[1],dash[0],dash[1]+3,420,130});
         }
-        if(score>0.30f && now-cupLastExAt>7000){ // EX special, spaced
-            cupLastExAt=now;
-            strokes.add(new float[]{ex[0],ex[1],ex[0],ex[1]+3,40,140});
-        }
-        if(cupBossTicks%14==7) strokes.add(new float[]{lock[0],lock[1],lock[0],lock[1]+3,30,110}); // lock aim
-        if(score>0.55f && now-cupLastSwitchAt>16000){ // bomb/switch weapon rarely
-            cupLastSwitchAt=now;
-            strokes.add(new float[]{bomb[0],bomb[1],bomb[0],bomb[1]+3,50,120});
-        }
-        gesture(strokes.toArray(new float[0][]),
-            "cuphead BOSS v12 joy="+dir+" shoot-hold threat="+threat+" score="+score+" pink="+pink);
+        cupShooting=true;
+        cupShootOk=gesture(strokes.toArray(new float[0][]),
+            "cuphead BOSS v12.5 SHOOT-HOLD "+SEG+"ms joy="+dir+" action="+action
+            +" threat="+threat+" score="+score+" pink="+pink);
+        if(!cupShootOk) log("Cuphead shoot gesture REFUSED by Android (accessibility busy?)");
+    }
+    // v12.5 calibration: hold ONLY the shoot hand button 3s. Caleb: switch
+    // to Cuphead boss, watch for bullets. No bullets = shoot marker misses
+    // the hand button; screenshot markers and calibrate cup_shoot.
+    public void testCupheadShoot(){
+        arm(); applyCupheadBetaPreset(); showCupheadMarkers();
+        float[] shoot=ctlPx("cup_shoot",0.75f,0.87f);
+        Voice.toast(this,"☕ TEST SHOOT hold 3s in 1.2s: switch to Cuphead boss NOW, watch bullets from plane/Cuphead. No bullets = screenshot markers.",true);
+        Voice.speak(this,"Test shoot hold. Switch to Cuphead and watch for bullets.");
+        handler.postDelayed(()->{
+            boolean ok=gesture(new float[][]{{shoot[0],shoot[1],shoot[0],shoot[1]+3,0,3000}},
+                "cuphead TEST SHOOT hold 3s @75/87");
+            log("Cuphead TEST shoot hold dispatched="+ok);
+        },1200);
     }
     // Cuphead control markers 8s: screenshot this over the beta port so
     // button guesses can be corrected. Labels: directions, CONFIRM(Z),
