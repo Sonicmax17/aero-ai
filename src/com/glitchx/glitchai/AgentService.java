@@ -333,7 +333,7 @@ public class AgentService extends AccessibilityService {
             bubblePanel.setPadding(dp(14),dp(12),dp(14),dp(12));
             bubblePanel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); bubblePanel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText("✦ Aero AI · PREMIUM v12.2 · 🎹 Piano · ☕ Cuphead");
+            head.setText("✦ Aero AI · PREMIUM v12.3 · 🎹 Piano · ☕ Cuphead");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             bubblePanel.addView(head);
@@ -1739,10 +1739,15 @@ public class AgentService extends AccessibilityService {
         long now = System.currentTimeMillis();
         if (now - lastAiPlanAt < 9000) return;
         lastAiPlanAt = now; aiPlanning = true;
-        final String prompt = "FlexicX driving. Vision numbers: roadOffset=" + VisionService.roadOffset
+        boolean barrierAware=getSharedPreferences("glitchai",MODE_PRIVATE).getBoolean("barrier_aware",true);
+        final String prompt = "FlexicX driving, you are the planner, vision numbers are your eyes. "
+            + "roadOffset=" + VisionService.roadOffset + " (negative=road left, positive=road right)"
             + " barrierLeft=" + VisionService.obstacleLeft + " barrierCenter=" + VisionService.obstacleCenter
-            + " barrierRight=" + VisionService.obstacleRight + " motion=" + VisionService.motionScore
-            + ". Reply ONE action word only: cruise, careful, curve, explore, brake, repair, left, right, straight, or stop.";
+            + " barrierRight=" + VisionService.obstacleRight + " (0=clear, 1=blocked)"
+            + " motion=" + VisionService.motionScore + " throttle=" + driveThrottle
+            + " barrierAware=" + barrierAware + " careful=" + curveCareful + " explore=" + exploreMode
+            + ". Rules: barrierCenter high + motion low = brake or repair; steer toward lowest barrier; curve/careful near barriers; explore only when clear. "
+            + "Reply ONE action word only: cruise, careful, curve, explore, brake, repair, left, right, straight, or stop.";
         new Thread(() -> {
             String r;
             try { r = OfflineAi.generate(this, prompt); }
@@ -1751,7 +1756,7 @@ public class AgentService extends AccessibilityService {
             handler.post(() -> {
                 aiPlanning = false;
                 if (!driving || driveMode != MODE_AI) return;
-                String low = reply.toLowerCase(Locale.US);
+                String low = reply.toLowerCase(Locale.US).replaceAll("^\\[.*?\\]\\s*",""); String firstWord=low.split("[^a-z]+")[0]; low=firstWord; // v12.3 first-word parse, explanations cannot hijack steering
                 aiPlanText = reply.length() > 42 ? reply.substring(0,42) : reply;
                 if (low.contains("stop")) { stopDriving(); Voice.toast(this, "AI said stop.", true); }
                 else if (low.contains("brake")) brakeTap();

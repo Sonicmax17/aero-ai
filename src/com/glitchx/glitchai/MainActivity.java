@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         scroll.addView(root); setContentView(scroll);
         showPage("home");
         handleVisionDriveIntent(getIntent());
-        say("Hi Caleb! v12.2: Piano Tiles and Cuphead are now BIG buttons on home and in the A menu — no hunting. Tap one, switch to the game, hand near A STOP.");
+        say("Hi Caleb! v12.3: Qwen3 FIXED — new LiteRT-LM 0.19 engine (old 0.13 could not load the current Qwen3 file). Offline AI > Qwen3 card > Test. Piano/Cuphead big buttons stay.");
         uiHandler.post(dlPoll);
     }
     @Override protected void onNewIntent(Intent i) {
@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
                 {"🎤 Voice command","voice"},
             })); break;
         case "set_model":
-            header("Offline model","SmolLM2 recommended · Qwen3 also works",true);
+            header("Offline model","Qwen3 smarter (v12.3 engine fix) · SmolLM2 lighter fallback",true);
             root.addView(grid(new String[][]{
                 {"🤖 Choose model…","offline_choose"},{"📋 Catalog + licenses","offline_catalog"},
                 {"🗑 Delete model","offline_delete"},{"⬇ Download / resume","page_offline"},
@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
                 {"💾 Save routine","routine_save"},{"⚙ Phone Settings","settings"},
             })); break;
         default: // home
-            header("✦ Aero AI","ULTIMATE PLAYER · v12.2.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
+            header("✦ Aero AI","ULTIMATE PLAYER · v12.3.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
             Button hero=bigBtn("🤖  AI DRIVE  —  offline AI + vision", GRN);
             hero.setTextSize(20); hero.setPadding(24,34,24,34);
             hero.setBackground(gradient(Color.rgb(24,150,92), Color.rgb(18,92,120), 24));
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
     }
     private void buildOfflinePage(){
         header("🤖 Offline AI","Pick a model card below · no key · offline after download",true);
-        root.addView(tv("Both models are right here. Tap Download on SmolLM2, or Test on Qwen3 if already downloaded. ACTIVE = model Aero AI uses.",15,ACC,false));
+        root.addView(tv("v12.3 Qwen3 fix: tap Test on Qwen3 card — already-downloaded file stays, no re-download. If Qwen3 fails, Aero auto-falls back to SmolLM2. ACTIVE = model Aero AI uses.",15,ACC,false));
         int n=OfflineAi.MODELS.length;
         modelTitle=new TextView[n]; modelDetail=new TextView[n];
         modelPrimary=new Button[n]; modelTest=new Button[n]; modelUse=new Button[n];
@@ -373,7 +373,7 @@ public class MainActivity extends Activity {
     private void testModel(OfflineAi.Model m){
         useModel(m);
         if(!OfflineAi.installed(this,m)){ say(m.name+" is not downloaded yet. Tap Download on its card above (Wi-Fi)."); return; }
-        offlineAsk("Say hello to Caleb and tell him you run offline on his Oppo A58. One short sentence.");
+        offlineAsk("Reply exactly: "+(m.id.startsWith("qwen")?"QWEN3 OK":"SMOLLM2 OK")+" — I run offline on Caleb Oppo A58.");
     }
     private void downloadModel(OfflineAi.Model m){
         useModel(m);
@@ -709,7 +709,7 @@ public class MainActivity extends Activity {
             case "local_mode": setLocalMode(); break;
             case "offline_download": offlineDownload(); break;
             case "offline_pause": OfflineAi.cancelDownload(); say("Pausing download — progress kept, tap Resume to continue."); break;
-            case "offline_test": offlineAsk("Say hello to Caleb and tell him you run offline on his Oppo A58. One short sentence."); break;
+            case "offline_test": offlineAsk("Reply exactly: "+(OfflineAi.selected(this).id.startsWith("qwen")?"QWEN3 OK":"SMOLLM2 OK")+" — I run offline on Caleb Oppo A58."); break;
             case "offline_ask": prompt("Ask offline AI","How do I drive careful in snow?", q->offlineAsk(q)); break;
             case "offline_drive": offlineDrivePlan(); break;
             case "offline_choose": offlineChoose(); break;

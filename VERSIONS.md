@@ -136,3 +136,6 @@ Not included anywhere: signing keystore, API keys, offline model files (.litertl
 ## Aero AI v12.2.0 — Beta / Still Testing — Expect bugs
 
 Piano Tiles + Cuphead BIG direct buttons on home and floating A panel (were buried in Play page / missing from overlay A menu). APK aero-ai-v12.2-FINAL.apk 24163193 bytes MD5 45c66d4402db65f03e60bdc015f1e978. Updates over v12.1 in place.
+## Aero AI v12.3.0 — Beta / Still Testing — Expect bugs
+
+Qwen3 fix: current Qwen3 dynamic INT4 file needs LiteRT-LM 0.18+ CPU / 0.19+ GPU; Aero bundled 0.13.1 so Qwen3 could not load. v12.3 bundles LiteRT-LM 0.19.0, thinking OFF, fresh conversation per plan, SmolLM2 auto-fallback, richer driving prompt + first-word parse. APK aero-ai-v12.3-FINAL.apk 24158890 bytes MD5 699d16bc738a7664a3c2d33fdb690e1a. Updates over v12.2 in place, models kept. Untested on Oppo A58.

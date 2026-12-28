@@ -29,10 +29,10 @@ public class OfflineAi {
             "SmolLM2_360M_instruct.litertlm",
             "https://huggingface.co/litert-community/SmolLM2-360M-Instruct/resolve/main/SmolLM2_360M_instruct.litertlm",
             373719040L,"374 MB download \u00b7 Apache-2.0 \u00b7 ungated official LiteRT build \u00b7 ~0.6-1 GB RAM \u00b7 fastest on A58, simpler answers \u00b7 text only"),
-        new Model("qwen3-0.6b","Qwen3 0.6B — smarter, already downloaded stays",
+        new Model("qwen3-0.6b","🧠 Qwen3 0.6B — SMARTER, v12.3 FIXED",
             "Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
             "https://huggingface.co/litert-community/Qwen3-0.6B/resolve/main/Qwen3-0.6B_dynamic_wi4b32_afp32.litertlm",
-            343490560L,"343 MB download \u00b7 Apache-2.0 \u00b7 ungated \u00b7 ~0.8-1.2 GB RAM \u00b7 Spanish/English \u00b7 text only \u00b7 v2.4 engine fix reads its tokenizer"),
+            343490560L,"343 MB download \u00b7 Apache-2.0 \u00b7 ungated \u00b7 needs LiteRT-LM 0.18+ CPU / 0.19+ GPU — v12.3 bundles 0.19.0 \u00b7 thinking OFF for fast direct plans \u00b7 heavier RAM than SmolLM2 \u00b7 text only, cannot see screen"),
     };
     public interface Progress { void on(String text); }
     private static volatile boolean cancel = false;
@@ -175,7 +175,7 @@ public class OfflineAi {
         File f=file(c,m);
         if(f.length()<m.bytes*0.95) return "Category: model file incomplete ("+mb(f.length())+" / "+mb(m.bytes)+"). Delete it and download again on Wi-Fi.";
         long avail=availRamMb(c);
-        long needMb=m.id.startsWith("smollm")?650:850;
+        long needMb=m.id.startsWith("smollm")?450:550; // v12.3: try-load gate; old 850 hard-blocked Qwen3 on A58
         if(lowRam(c)||(avail>=0&&avail<needMb))
             return "Category: not enough free RAM right now ("+(avail>=0?avail+" MB free":"low-memory flag")
                 +", need about "+needMb+" MB for "+m.name+"). Close FlexicX and other apps, wait 10 seconds, tap Test again."
@@ -185,11 +185,17 @@ public class OfflineAi {
             closeEngine();
             try{ Thread.sleep(800); }catch(Exception ignored){}
             System.gc();
-            try{ return attemptGenerate(c,m,prompt,256,1); }
+            try{ return attemptGenerate(c,m,prompt,384,1); }
             catch(Throwable second){
                 closeEngine();
+                // v12.3: Qwen3 fail -> automatic SmolLM2 fallback if downloaded.
+                if(m.id.startsWith("qwen") && installed(c,MODELS[0])){
+                    try{ return "[Qwen3 failed, SmolLM2 fallback] "+attemptGenerate(c,MODELS[0],prompt,384,1); }
+                    catch(Throwable third){ closeEngine(); }
+                }
                 return friendlyError(second)+"\nFree RAM before load: "+(avail>=0?avail+" MB":"unknown")
-                    +". Tried light load 512/2 threads, then retry 256/1 thread.";
+                    +". Tried 512/2 threads, retry 384/1, LiteRT-LM 0.19.0."
+                    +(m.id.startsWith("qwen")?" Delete Qwen3 card + re-download only if file corrupt; SmolLM2 card is lighter fallback.":"");
             }
         }
     }
@@ -197,29 +203,37 @@ public class OfflineAi {
         if(engine==null||!m.id.equals(engineModelId)){
             closeEngine();
             EngineConfig cfg=new EngineConfig(file(c,m).getAbsolutePath(),
-                new Backend.CPU(threads), null, null, contextTokens, null,
+                new Backend.CPU(threads,null), null, null, contextTokens, null,
                 c.getCacheDir().getAbsolutePath());
             engine=new Engine(cfg);
             engine.initialize();
-            ConversationConfig cc=new ConversationConfig(
-                Contents.Companion.of("You are Aero AI, Caleb's offline phone helper. Be short and clear. "
-                    +"For driving commands reply with ONE action word only from: cruise, fast, crash, brake, reverse, left, right, straight, stop, careful. "
-                    +"Never ask for passwords or codes."),
-                Collections.emptyList(), Collections.emptyList(),
-                new SamplerConfig(40,0.95,0.7,0), false, Collections.emptyList(),
-                Collections.emptyMap(), null);
-            conversation=engine.createConversation(cc);
             engineModelId=m.id;
         }
-        Message reply=conversation.sendMessage(prompt, Collections.emptyMap());
-        StringBuilder out=new StringBuilder();
-        if(reply!=null && reply.getContents()!=null)
-            for(Content part: reply.getContents().getContents())
-                if(part instanceof Content.Text) out.append(((Content.Text)part).getText());
-        String text=out.toString().trim();
-        text=text.replaceAll("(?s)<think>.*?</think>","").trim();
-        if(text.isEmpty()) return "(offline model gave empty reply — try a shorter prompt)";
-        return text;
+        // v12.3: FRESH conversation every call. Reusing one conversation
+        // filled the 512-token context with planner history until Qwen3
+        // failed/slowed. Thinking OFF (Qwen3 hybrid reasoning) = fast,
+        // direct one-word driving plans, no <think> chain to strip.
+        boolean qwen=m.id.startsWith("qwen");
+        ConversationConfig cc=new ConversationConfig(
+            Contents.Companion.of("You are Aero AI, Caleb's offline phone helper. Be short and clear. "
+                +"For driving/game commands reply with ONE action word only from: cruise, careful, curve, explore, fast, brake, reverse, repair, left, right, straight, stop. "
+                +"Pick the safest action from the vision numbers. Never ask for passwords or codes."),
+            Collections.emptyList(), Collections.emptyList(),
+            qwen?new SamplerConfig(20,0.95,0.6,0):new SamplerConfig(40,0.95,0.7,0),
+            false, Collections.emptyList(), Collections.emptyMap(), null,
+            true, 128, new ThinkingConfig(false,0), false, null, null, null);
+        Conversation conv=engine.createConversation(cc);
+        try{
+            Message reply=conv.sendMessage(prompt, Collections.emptyMap());
+            StringBuilder out=new StringBuilder();
+            if(reply!=null && reply.getContents()!=null)
+                for(Content part: reply.getContents().getContents())
+                    if(part instanceof Content.Text) out.append(((Content.Text)part).getText());
+            String text=out.toString().trim();
+            text=text.replaceAll("(?s)<think>.*?</think>","").trim();
+            if(text.isEmpty()) return "(offline model gave empty reply — try a shorter prompt)";
+            return text;
+        } finally { try{ conv.close(); }catch(Exception ignored){} }
     }
     public static String catalogText(){
         StringBuilder s=new StringBuilder();
@@ -228,7 +242,7 @@ public class OfflineAi {
         s.append("Keeping both downloaded uses about 717 MB total. Switch anytime on the model cards / Choose model; delete one only if you want storage back.\n\n")
          .append("Why v2.3 Test failed: the old MediaPipe engine only understood SentencePiece tokenizers (Gemma). Qwen3 and SmolLM2 use BPE tokenizers, so it said 'SentencePiece tokenizer is not found' — the download was fine. v2.4+ uses LiteRT-LM, Google's newer runtime, which reads both models' tokenizers. Already-downloaded Qwen3 stays, no re-download.\n\n")
          .append("Gemma 3 1B/270M would fit the old engine (SentencePiece) but downloads are license-gated on Hugging Face (401 without accepting the Gemma license), so it is not the default.\n\n")
-         .append("Vision: these small text models cannot see FlexicX. Barrier vision stays on-phone local vision; screen-seeing needs cloud vision model or Ollama vision on HP.\n")
+         .append("v12.3 root cause: current Qwen3 dynamic INT4 file needs LiteRT-LM 0.18+ on CPU / 0.19+ on GPU (model card), Aero bundled 0.13.1, so Qwen3 could not load while SmolLM2 could. v12.3 bundles LiteRT-LM 0.19.0, thinking OFF, fresh conversation per plan, SmolLM2 auto-fallback.\n\nVision: these small text models cannot see FlexicX. Barrier vision stays on-phone local vision; screen-seeing needs cloud vision model or Ollama vision on HP.\n")
          .append("Stronger offline: Ollama on HP laptop over Wi-Fi, phone sends text only, no cloud.");
         return s.toString();
     }
