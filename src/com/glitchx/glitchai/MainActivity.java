@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         scroll.addView(root); setContentView(scroll);
         showPage("home");
         handleVisionDriveIntent(getIntent());
-        say("Hi Caleb! v12.3: Qwen3 FIXED — new LiteRT-LM 0.19 engine (old 0.13 could not load the current Qwen3 file). Offline AI > Qwen3 card > Test. Piano/Cuphead big buttons stay.");
+        say("Hi Caleb! v12.4: Piano Tiles now presses each note at the MIDDLE OF THE SCREEN line, not the middle of the note. Qwen3 fix from v12.3 stays.");
         uiHandler.post(dlPoll);
     }
     @Override protected void onNewIntent(Intent i) {
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
                 {"🎮 Roblox jump","rb_jump"},{"🎮 Roblox chat…","rb_chat"},
                 {"🕹 Generic player","generic_player"},
                 {"🎹 Piano centre + ad close","piano_ai"},{"🎹 Piano FAST","piano_fast"},
-                {"🎹 Middle trigger earlier","piano_early"},{"🎹 Middle trigger later","piano_late"},
+                {"🎹 Screen-middle line earlier","piano_early"},{"🎹 Screen-middle line later","piano_late"},
                 {"🎹 Column lines TEST 8s","piano_lines"},{"🎹 Board narrower","piano_narrow"},
                 {"🎹 Board wider","piano_wide"},{"🎹 Board reset","piano_board_reset"},
                 {"☕ Cuphead navigate WHOLE game","cuphead_ai"},{"☕ Cuphead boss only","cuphead_boss"},
@@ -189,7 +189,7 @@ public class MainActivity extends Activity {
                 {"🎤 Voice command","voice"},
             })); break;
         case "set_model":
-            header("Offline model","Qwen3 smarter (v12.3 engine fix) · SmolLM2 lighter fallback",true);
+            header("Offline model","Qwen3 smarter (v12.4 engine fix) · SmolLM2 lighter fallback",true);
             root.addView(grid(new String[][]{
                 {"🤖 Choose model…","offline_choose"},{"📋 Catalog + licenses","offline_catalog"},
                 {"🗑 Delete model","offline_delete"},{"⬇ Download / resume","page_offline"},
@@ -224,7 +224,7 @@ public class MainActivity extends Activity {
                 {"💾 Save routine","routine_save"},{"⚙ Phone Settings","settings"},
             })); break;
         default: // home
-            header("✦ Aero AI","ULTIMATE PLAYER · v12.3.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
+            header("✦ Aero AI","ULTIMATE PLAYER · v12.4.0 · 🎹 Piano · ☕ Cuphead · speak in-game with A",false);
             Button hero=bigBtn("🤖  AI DRIVE  —  offline AI + vision", GRN);
             hero.setTextSize(20); hero.setPadding(24,34,24,34);
             hero.setBackground(gradient(Color.rgb(24,150,92), Color.rgb(18,92,120), 24));
@@ -326,7 +326,7 @@ public class MainActivity extends Activity {
     }
     private void buildOfflinePage(){
         header("🤖 Offline AI","Pick a model card below · no key · offline after download",true);
-        root.addView(tv("v12.3 Qwen3 fix: tap Test on Qwen3 card — already-downloaded file stays, no re-download. If Qwen3 fails, Aero auto-falls back to SmolLM2. ACTIVE = model Aero AI uses.",15,ACC,false));
+        root.addView(tv("v12.4 Qwen3 fix: tap Test on Qwen3 card — already-downloaded file stays, no re-download. If Qwen3 fails, Aero auto-falls back to SmolLM2. ACTIVE = model Aero AI uses.",15,ACC,false));
         int n=OfflineAi.MODELS.length;
         modelTitle=new TextView[n]; modelDetail=new TextView[n];
         modelPrimary=new Button[n]; modelTest=new Button[n]; modelUse=new Button[n];
@@ -685,13 +685,13 @@ public class MainActivity extends Activity {
             case "voice_rate_up": Voice.adjust(this,0,0.15f); Voice.speak(this,"Speed up."); say(Voice.describe(this)); break;
             case "voice_rate_down": Voice.adjust(this,0,-0.15f); Voice.speak(this,"Speed down."); say(Voice.describe(this)); break;
             case "piano_ai": if(needService()){AgentService.instance.startPianoTiles(1); say("🎹 Piano Tiles AI v11.8 starting in 1.2s. Switch to Piano Tiles, song playing, hand near A STOP. Presses tile centre when note reaches the middle, left column inset, closes ads safely.");} break;
-            case "piano_lines": if(needService()){AgentService.instance.showPianoColumnLines(); say("🎹 Column lines 8s over Piano Tiles: cyan edges, pink dots 1-4 tap centres, pink middle trigger line. Screenshot if dot 1 misses the left column.");} break;
+            case "piano_lines": if(needService()){AgentService.instance.showPianoColumnLines(); say("🎹 Column lines 8s over Piano Tiles: cyan edges, pink dots 1-4 tap centres, pink screen-middle press line. Screenshot if dot 1 misses the left column.");} break;
             case "piano_narrow": if(needService()){AgentService.instance.pianoBoardCalibrate("narrow"); say("Piano board narrower. Check column lines over the game.");} break;
             case "piano_wide": if(needService()){AgentService.instance.pianoBoardCalibrate("wide"); say("Piano board wider. Check column lines over the game.");} break;
             case "piano_board_reset": if(needService()){AgentService.instance.pianoBoardCalibrate("reset"); say("Piano board reset to full width.");} break;
             case "piano_fast": if(needService()){AgentService.instance.startPianoTiles(2); say("🎹 Piano Tiles FAST. Switch to game now. STOP in A.");} break;
-            case "piano_early": if(needService()){AgentService.instance.pianoCalibrate(-0.04f); say("Piano middle trigger earlier (higher). Use if taps were late.");} break;
-            case "piano_late": if(needService()){AgentService.instance.pianoCalibrate(0.04f); say("Piano middle trigger later (lower). Use if taps were early.");} break;
+            case "piano_early": if(needService()){AgentService.instance.pianoCalibrate(-0.04f); say("Piano screen-middle line earlier (higher). Use if taps were late.");} break;
+            case "piano_late": if(needService()){AgentService.instance.pianoCalibrate(0.04f); say("Piano screen-middle line later (lower). Use if taps were early.");} break;
             case "cuphead_ai": if(needService()){AgentService.instance.startCuphead(false); say("☕ Cuphead v12 beta preset in 1.2s. Switch to Cuphead: START menu, joystick map walk, ENTER levels, plane/ground boss shoot+EX+dodge. A STOP anytime.");} break;
             case "cuphead_boss": if(needService()){AgentService.instance.startCuphead(true); say("☕ Cuphead boss only in 1.2s. Already in a level: shoot, avoid, jump/dash, parry pink.");} break;
             case "cup_markers": if(needService()){AgentService.instance.showCupheadMarkers(); say("☕ Cuphead beta markers 8s. Screenshot over game: JOY, START, CARDS, PAUSE, SWITCH, BOMB, EX, BACK, ENTER, LOCK, SHOOT, DASH on your screenshot buttons.");} break;

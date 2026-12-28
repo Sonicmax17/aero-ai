@@ -63,3 +63,7 @@ Piano Tiles + Cuphead BIG direct buttons on home and floating A panel (were buri
 ## Aero AI v12.3.0 — Beta / Still Testing — Expect bugs
 
 Qwen3 fix: current Qwen3 dynamic INT4 file needs LiteRT-LM 0.18+ CPU / 0.19+ GPU; Aero bundled 0.13.1 so Qwen3 could not load. v12.3 bundles LiteRT-LM 0.19.0, thinking OFF, fresh conversation per plan, SmolLM2 auto-fallback, richer driving prompt + first-word parse. APK aero-ai-v12.3-FINAL.apk 24158890 bytes MD5 699d16bc738a7664a3c2d33fdb690e1a. Updates over v12.2 in place, models kept. Untested on Oppo A58.
+
+## Aero AI v12.4.0 — Beta / Still Testing — Expect bugs
+
+Piano Tiles screen-middle press: notes pressed in their column AT the middle-of-screen line (50%) as they cross it, not when the tile centre reaches 55%. Every column incl. left, up to 4 at once, rescue tap if a frame jump skips the line, old saved trigger ignored. Qwen3 fix stays. APK aero-ai-v12.4-FINAL.apk 24158890 bytes MD5 18032bae1316187640e3cec2e5a4b5e9. Updates over v12.3 in place, models kept. Untested on Oppo A58.

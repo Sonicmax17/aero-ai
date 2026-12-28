@@ -66,7 +66,7 @@ public class AgentService extends AccessibilityService {
     private volatile boolean pianoPlaying=false, cupPlaying=false; private int pianoSpeed=1, pianoLastCol=-1, pianoMisses=0, pianoHits=0; private long pianoLastTapAt=0; private float pianoLastY=0;
     private long pianoAdSeenAt=0, pianoAdLastCheckAt=0, pianoAdLastCloseAt=0; private boolean pianoAdPaused=false;
     // v11.8: one tap per tracked tile ID (no double-tap, no same-column
-    // repeat miss), centre-of-tile tap when centre reaches middle trigger.
+    // repeat miss), screen-middle line tap when note crosses 50% line.
     private final java.util.HashSet<Long> pianoTappedIds=new java.util.HashSet<>();
     // v11.9 Cuphead whole-game navigator state machine. Caleb: "the ai is
     // just pressing z in Cuphead I want it to actually navigate the whole
@@ -333,7 +333,7 @@ public class AgentService extends AccessibilityService {
             bubblePanel.setPadding(dp(14),dp(12),dp(14),dp(12));
             bubblePanel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); bubblePanel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText("✦ Aero AI · PREMIUM v12.3 · 🎹 Piano · ☕ Cuphead");
+            head.setText("✦ Aero AI · PREMIUM v12.4 · 🎹 Piano · ☕ Cuphead");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             bubblePanel.addView(head);
@@ -1073,8 +1073,8 @@ public class AgentService extends AccessibilityService {
         pianoLastCol=-1; pianoMisses=0; pianoHits=0; pianoLastTapAt=0; pianoAdSeenAt=0; pianoAdPaused=false;
         pianoTappedIds.clear(); syncPianoBoard(); publishPianoIgnore();
         if(visionAlwaysOn()) startVisionFallbackLoop();
-        Voice.toast(this, "🎹 Piano Tiles AI v11.8: taps tile CENTRE when it reaches the middle, left column inset, closes ads (never Install/Buy). Hand near A STOP.", true);
-        Voice.speak(this,"Piano Tiles. I press each note in the middle and close ads."); log("Piano Tiles v11.8 centre start base="+pianoSpeed+" vision="+VisionService.gameStatusText());
+        Voice.toast(this, "🎹 Piano Tiles AI v12.4: presses each column at the MIDDLE OF THE SCREEN (50% line) as the note crosses it, every column incl. left, closes ads. Hand near A STOP.", true);
+        Voice.speak(this,"Piano Tiles. I press each note at the middle of the screen and close ads."); log("Piano Tiles v12.4 screen-middle start base="+pianoSpeed+" vision="+VisionService.gameStatusText());
         handler.postDelayed(this::pianoTick,1200);
     }
     private void syncPianoBoard(){
@@ -1119,10 +1119,13 @@ public class AgentService extends AccessibilityService {
     private void pianoTick(){
         if(!pianoPlaying||stopped) return;
         SharedPreferences sp=getSharedPreferences("glitchai",MODE_PRIVATE);
-        // Caleb v11.8: "make it press them when the notes are in the middle".
-        // Trigger = tile CENTRE reaching the middle line (default 55%),
-        // tap point = centre of the tile itself, never below it on white.
-        float triggerY=sp.getFloat("piano_trigger_y",0.55f);
+        // Caleb v12.4: "I meant in the middle of the screen not the middle
+        // of the notes". Trigger = SCREEN middle line (default 50% of
+        // screen height). Press the tile's column AT that line as soon as
+        // the note crosses it -- do NOT wait for the tile centre, which
+        // let notes slip past unpressed and lose. New pref key so an old
+        // saved 55% centre-trigger cannot carry over.
+        float triggerY=sp.getFloat("piano_screen_trigger_y",0.50f);
         long now=System.currentTimeMillis();
         publishPianoIgnore();
         if(pianoAdGuard(now)){ handler.postDelayed(this::pianoTick,700); return; }
@@ -1137,30 +1140,38 @@ public class AgentService extends AccessibilityService {
             float boardW=Math.max(0.40f,boardR-boardL);
             java.util.ArrayList<float[]> strokes=new java.util.ArrayList<>();
             java.util.ArrayList<Long> dueIds=new java.util.ArrayList<>();
-            float lead=Math.max(0.01f,Math.min(0.10f,vel*0.07f)); // gesture latency
-            for(int i=0;i<cols.length && strokes.size()<2;i++){
+            float lead=Math.max(0.02f,Math.min(0.12f,vel*0.09f)); // gesture latency
+            for(int i=0;i<cols.length && strokes.size()<4;i++){
                 long id=ids[i]; if(pianoTappedIds.contains(id)) continue;
-                float top=tops[i], bottom=bots[i], centre=(top+bottom)/2f;
-                if(centre>0.96f){ pianoMisses++; pianoTappedIds.add(id); continue; }
-                if(centre+lead<triggerY) continue;
+                float top=tops[i], bottom=bots[i];
+                if(top>0.94f){ pianoMisses++; pianoTappedIds.add(id); continue; }
+                // Due the moment the note reaches/crosses the screen-middle
+                // line. Also due if a fast frame jump already carried it
+                // past the line (rescue below) so it is never skipped.
+                if(bottom+lead<triggerY) continue;
                 int col=Math.max(0,Math.min(3,cols[i]));
                 float colL=boardL+boardW*col/4f, colW=boardW/4f;
                 // Centre of column, clamped inset: left tap can never land
                 // on the screen edge / separator (full-left miss fix).
                 float fx=Math.max(colL+colW*0.34f,Math.min(colL+colW*0.66f,colL+colW*0.50f));
-                float fy=Math.max(top+0.015f,Math.min(bottom-0.015f,centre));
+                // Tap AT the screen-middle line while the note covers it.
+                // Rescue: if the note already jumped past the line between
+                // frames, tap inside the note itself instead of white above
+                // it -- pressing late beats not pressing and losing.
+                float fy=(top<=triggerY+0.01f)?triggerY
+                        :Math.max(top+0.02f,Math.min(bottom-0.02f,(top+bottom)/2f));
                 float len=bottom-top;
                 long hold=len>0.34f?Math.min(650L,Math.max(260L,(long)(len/Math.max(0.25f,vel)*450)))
-                        :Math.max(60L,Math.min(120L,(long)(120/level)));
+                        :Math.max(55L,Math.min(110L,(long)(110/level)));
                 strokes.add(new float[]{screenW()*fx,screenH()*fy,screenW()*fx,screenH()*fy+3,0,hold});
                 dueIds.add(id); pianoLastCol=col;
             }
-            if(!strokes.isEmpty() && now-pianoLastTapAt>=45){
+            if(!strokes.isEmpty() && now-pianoLastTapAt>=35){
                 boolean ok=gesture(strokes.toArray(new float[0][]),
-                    "piano v11.8 centre tap x"+strokes.size()+" trigger="+triggerY+" vel="+vel);
+                    "piano v12.4 screen-middle tap x"+strokes.size()+" line="+triggerY+" vel="+vel+" hits="+pianoHits+" misses="+pianoMisses);
                 if(ok){
                     pianoTappedIds.addAll(dueIds); pianoHits+=dueIds.size(); pianoLastTapAt=now;
-                    if(pianoHits%25<dueIds.size()) Voice.toast(this, "🎹 "+pianoHits+" notes · speed x"+String.format(Locale.US,"%.1f",level)+" · misses "+pianoMisses, false);
+                    if(pianoHits%25<dueIds.size()) Voice.toast(this, "🎹 "+pianoHits+" notes at screen middle · speed x"+String.format(Locale.US,"%.1f",level)+" · misses "+pianoMisses, false);
                 }
             }
             if(pianoTappedIds.size()>500){
@@ -1168,15 +1179,15 @@ public class AgentService extends AccessibilityService {
                 final long keepFrom=maxId-300; pianoTappedIds.removeIf(id->id<keepFrom);
             }
         }
-        long base=pianoSpeed==0?80:pianoSpeed==2?45:60;
-        long delay=Math.max(38L,Math.min(110L,(long)(base/Math.max(0.7f,level))));
+        long base=pianoSpeed==0?70:pianoSpeed==2?40:50;
+        long delay=Math.max(30L,Math.min(100L,(long)(base/Math.max(0.7f,level))));
         handler.postDelayed(this::pianoTick,delay);
     }
     public void pianoCalibrate(float delta){
         SharedPreferences sp=getSharedPreferences("glitchai",MODE_PRIVATE);
-        float y=Math.max(0.38f,Math.min(0.78f,sp.getFloat("piano_trigger_y",0.55f)+delta));
-        sp.edit().putFloat("piano_trigger_y",y).apply();
-        Toast.makeText(this,"🎹 Piano middle trigger "+Math.round(y*100)+"% — earlier (higher) if taps late, later (lower) if early. Tap point stays tile centre.",Toast.LENGTH_LONG).show();
+        float y=Math.max(0.40f,Math.min(0.65f,sp.getFloat("piano_screen_trigger_y",0.50f)+delta));
+        sp.edit().putFloat("piano_screen_trigger_y",y).apply();
+        Toast.makeText(this,"🎹 Piano screen-middle line "+Math.round(y*100)+"% of screen — notes pressed in their column at this line. Earlier (higher) if late, later (lower) if early.",Toast.LENGTH_LONG).show();
         showPianoColumnLines();
     }
     public void pianoBoardCalibrate(String mode){
@@ -1201,7 +1212,7 @@ public class AgentService extends AccessibilityService {
             syncPianoBoard(); publishPianoIgnore();
             SharedPreferences sp=getSharedPreferences("glitchai",MODE_PRIVATE);
             float boardL=sp.getFloat("piano_board_left",0.015f), boardR=sp.getFloat("piano_board_right",0.985f);
-            float triggerY=sp.getFloat("piano_trigger_y",0.55f);
+            float triggerY=sp.getFloat("piano_screen_trigger_y",0.50f);
             java.util.ArrayList<View> views=new java.util.ArrayList<>();
             for(int i=0;i<=4;i++){
                 float fx=boardL+(boardR-boardL)*i/4f;
@@ -1230,7 +1241,7 @@ public class AgentService extends AccessibilityService {
                 lp.x=(int)(screenW()*fx)-dp(24); lp.y=(int)(screenH()*triggerY)-dp(24);
                 wm.addView(dot,lp); views.add(dot);
             }
-            Toast.makeText(this,"🎹 Column lines 8s: cyan lines on column edges, pink dots 1-4 where taps land, pink line = middle trigger "+Math.round(triggerY*100)+"%. Screenshot if dot 1 is not inside the left column.",Toast.LENGTH_LONG).show();
+            Toast.makeText(this,"🎹 Column lines 8s: cyan lines on column edges, pink dots 1-4 where taps land, pink line = SCREEN-MIDDLE press line "+Math.round(triggerY*100)+"%. Screenshot if dot 1 is not inside the left column.",Toast.LENGTH_LONG).show();
             handler.postDelayed(()->{ for(View v:views) try{wm.removeView(v);}catch(Exception ignored){} },8000);
         }catch(Exception e){ log("Piano column lines failed: "+e.getMessage()); }
     }

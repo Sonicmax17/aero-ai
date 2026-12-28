@@ -4,7 +4,7 @@ export PATH=$JAVA_HOME/bin:$PATH
 BT=$HOME/workspace/glitch-ios-emulator/tools/android-sdk/build-tools/34.0.0
 AJ=$HOME/workspace/glitch-ios-emulator/tools/android-sdk/platforms/android-34/android.jar
 P=$HOME/workspace/glitchai-agent
-OUT=${OUT:-$HOME/workspace/your_files/aero-ai-v12.3-FINAL.apk}
+OUT=${OUT:-$HOME/workspace/your_files/aero-ai-v12.4-FINAL.apk}
 cd $P
 rm -rf build && mkdir -p build/compiled build/classes build/dex build/gen
 $BT/aapt2 compile --dir res -o build/compiled/res.zip

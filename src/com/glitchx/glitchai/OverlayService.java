@@ -179,7 +179,7 @@ public class OverlayService extends Service {
             panel.setPadding(dp(14),dp(12),dp(14),dp(12));
             panel.setBackground(gradient(Color.rgb(45,52,66), Color.rgb(22,26,34), dp(24))); panel.setElevation(dp(12));
             TextView head = new TextView(this);
-            head.setText(AgentService.isRunning() ? "✦ Aero AI · PREMIUM v12.3 · 🎹 Piano · ☕ Cuphead" : "✦ Aero AI v12.3 · COACH (no accessibility)");
+            head.setText(AgentService.isRunning() ? "✦ Aero AI · PREMIUM v12.4 · 🎹 Piano · ☕ Cuphead" : "✦ Aero AI v12.4 · COACH (no accessibility)");
             head.setTextColor(Color.rgb(228,230,231)); head.setTextSize(17);
             head.setTypeface(null, android.graphics.Typeface.BOLD);
             panel.addView(head);

@@ -8,7 +8,7 @@ built for Caleb's Oppo A58. It talks back in a male old-computer voice, sees the
 on-phone, and — only when you tell it to — drives FlexicX, plays Piano Tiles and Cuphead,
 and explores the phone like a person.
 
-- **Latest:** v12.3.0 — Qwen3 fixed (LiteRT-LM 0.19 engine; old 0.13 could not load current Qwen3 file), smarter driving planner, SmolLM2 fallback. Beta / Still Testing — Expect bugs.
+- **Latest:** v12.4.0 — Piano Tiles presses each note at the MIDDLE OF THE SCREEN line (50%), not the middle of the note. Qwen3 fix from v12.3 stays. Beta / Still Testing — Expect bugs.
   Same package `com.glitchx.glitchai` and same signing certificate as every earlier version,
   so it updates in place and downloaded offline models are kept.
 - **All versions:** see [VERSIONS.md](VERSIONS.md). APKs are attached to GitHub Releases,
@@ -20,8 +20,9 @@ and explores the phone like a person.
 
 - 🤖 **AI DRIVE (FlexicX):** offline AI model plans, local vision sees road/barriers/trees/
   houses and steers to avoid them, brakes, auto repair (car icon → wrench) and reverse if stuck.
-- 🎹 **Piano Tiles:** taps each tile's centre when it reaches the middle, speed follows the
-  song, closes ads with Skip/Close only (never Install/Buy).
+- 🎹 **Piano Tiles:** presses each note's column at the middle-of-screen line as the note
+  crosses it (every column incl. left, rescue tap if a frame jump skips the line), speed
+  follows the song, closes ads with Skip/Close only (never Install/Buy).
 - ☕ **Cuphead (beta port):** navigates the whole game — START menu, map walking, ENTER levels,
   plane/ground boss shoot + EX + dodge + parry. No Z spam, never taps trash/OPTIONS/DLC/EXIT.
 - 📱 **Explore Phone:** human-like short taps/scroll/read, remembers visited apps, no repeats,
@@ -55,4 +56,4 @@ See [BUILDING.md](BUILDING.md). The signing keystore is **not** in this repo.
 Built version-by-version with Caleb directing and testing on his phone: v1 daily agent →
 v2 offline models + AI driving → v5 premium/voice/explore → v10 always-vision autonomous
 FlexicX → v11 Piano Tiles/Cuphead/retro voice/explore fixes → v12 Cuphead exact preset →
-v12.1 Aero AI → v12.2 Piano/Cuphead menu fix → v12.3 Qwen3 fix.
+v12.1 Aero AI → v12.2 Piano/Cuphead menu fix → v12.3 Qwen3 fix → v12.4 Piano screen-middle press.
